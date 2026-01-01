@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Furkan Level Game Ultimate</title>
+
+<style>
+    body{
+        margin:0;
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        flex-direction:column;
+        font-family:Arial;
+        overflow:hidden;
+        transition:1s;
+    }
+
+    #char{
+        font-size:100px;
+        font-weight:900;
+        cursor:pointer;
+        user-select:none;
+        text-shadow:0 0 30px white;
+        margin-top:-20px;
+        transition:0.2s;
+    }
+    #char:active{transform:scale(1.1);}
+
+    #figure{
+        width:150px;
+        height:150px;
+        margin-top:5px;
+        transition:0.5s;
+    }
+
+    #hpContainer{
+        width:300px;
+        height:25px;
+        background:#333;
+        border-radius:6px;
+        margin-top:15px;
+        overflow:hidden;
+    }
+    #hp{
+        height:100%;
+        width:100%;
+        background:lime;
+        transition:0.3s;
+    }
+
+    .hit{
+        position:absolute;
+        color:yellow;
+        font-size:30px;
+        font-weight:bold;
+        animation:hit 1s forwards;
+        text-shadow:0 0 15px black;
+    }
+    @keyframes hit{
+        from{opacity:1; transform:translateY(0);}
+        to{opacity:0; transform:translateY(-80px);}
+    }
+
+    /* Confetti */
+    .confetti{
+        width:10px;height:10px;
+        position:absolute;
+        animation:fall 2s linear forwards;
+    }
+    @keyframes fall{
+        to{transform:translateY(120vh) rotate(720deg);}
+    }
+</style>
+</head>
+<body>
+
+<div id="char" onclick="attack()">Furkan</div>
+<img id="figure" src="https://cdn-icons-png.flaticon.com/512/616/616408.png">
+<div id="hpContainer"><div id="hp"></div></div>
+
+<!-- Sesler -->
+<audio id="soundF" src="https://www.myinstants.com/media/sounds/quack.mp3"></audio>
+<audio id="soundC" src="https://www.myinstants.com/media/sounds/cat-meow.mp3"></audio>
+<audio id="soundA" src="https://www.myinstants.com/media/sounds/power-up.mp3"></audio>
+
+<script>
+let stage="Furkan";
+let hp=10;
+let playerHP=10;
+
+setStage("Furkan");
+
+function attack(){
+    hp--;
+    shakeScreen();
+    updateHP();
+    playSound();
+
+    createHit("-1");
+
+    // Boss geri vurabilir %20 ihtimal
+    if(stage=="Ali" && Math.random()<0.2){
+        playerHP--;
+        createHit("BOSS HİT!","red");
+    }
+
+    if(hp<=0) nextStage();
+}
+
+function playSound(){
+    let s=document.getElementById("soundF");
+    if(stage=="Çetin") s=document.getElementById("soundC");
+    if(stage=="Ali")   s=document.getElementById("soundA");
+    s.play();
+}
+
+function updateHP(){
+    let percent=(hp*100/getMaxHP());
+    document.getElementById("hp").style.width=percent+"%";
+
+    if(percent<50) document.getElementById("hp").style.background="orange";
+    if(percent<25) document.getElementById("hp").style.background="red";
+}
+
+function getMaxHP(){
+    if(stage=="Furkan") return 10;
+    if(stage=="Çetin") return 20;
+    if(stage=="Ali")   return 40;
+}
+
+function nextStage(){
+    if(stage=="Furkan") setStage("Çetin");
+    else if(stage=="Çetin") setStage("Ali");
+    else winGame();
+}
+
+function setStage(n){
+    stage=n;
+    hp=getMaxHP();
+
+    if(n=="Furkan"){
+        document.body.style.background="#ff00c8";
+        document.getElementById("char").innerText="Furkan";
+        document.getElementById("figure").src="https://cdn-icons-png.flaticon.com/512/616/616408.png";
+    }
+    if(n=="Çetin"){
+        document.body.style.background="#3ac7ff";
+        document.getElementById("char").innerText="Çetin";
+        document.getElementById("figure").src="https://cdn-icons-png.flaticon.com/512/616/616554.png";
+    }
+    if(n=="Ali"){
+        document.body.style.background="black";
+        document.getElementById("char").innerText="Ali (BOSS)";
+        document.getElementById("char").style.color="red";
+        document.getElementById("figure").src="https://cdn-icons-png.flaticon.com/512/3845/3845807.png";
+    }
+
+    updateHP();
+}
+
+function createHit(txt,color="yellow"){
+    let h=document.createElement("div");
+    h.className="hit";
+    h.innerText=txt;
+    h.style.color=color;
+    h.style.left=Math.random()*70+"vw";
+    h.style.top=Math.random()*70+"vh";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),1000);
+}
+
+function shakeScreen(){
+    document.body.style.transform="translate(5px)";
+    setTimeout(()=>document.body.style.transform="translate(-5px)",50);
+    setTimeout(()=>document.body.style.transform="translate(0)",100);
+}
+
+function winGame(){
+    document.getElementById("char").innerText="KAZANDIN! 🎉";
+    document.getElementById("figure").remove();
+    document.getElementById("hpContainer").remove();
+    confettiRain();
+}
+
+function confettiRain(){
+    for(let i=0;i<150;i++){
+        let c=document.createElement("div");
+        c.className="confetti";
+        c.style.left=Math.random()*100+"vw";
+        c.style.background="hsl("+Math.random()*360+",100%,50%)";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),2000);
+    }
+}
+</script>
+
+</body>
+</html>
